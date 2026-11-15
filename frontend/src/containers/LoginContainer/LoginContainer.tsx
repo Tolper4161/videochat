@@ -1,9 +1,7 @@
-import { useState } from "react";
 import { login } from "../../api/auth";
 import type { IInput } from "../../components/Form/Form";
 import LoginForm from "../../components/LoginForm/LoginForm";
-import { ApiError } from "../../api/client";
-import { useNavigate } from "react-router-dom";
+import { useAuthSubmit } from "../../hooks/useAuthSudmit";
 
 interface ILoginContainer {
     className?: string;
@@ -11,43 +9,25 @@ interface ILoginContainer {
 }
 
 const LoginContainer = ({
-    className="",
+    className = "",
     callbackSetIsAuth
 }: ILoginContainer) => {
-    const [error, setError] = useState("");
-    const navigate = useNavigate();
+    const { error, execute } = useAuthSubmit({
+        callbackSetIsAuth
+    });
 
-    const handleSubmit = async (values: Record<string, IInput>) => {
+    const handleSubmit = async (
+        values: Record<string, IInput>
+    ) => {
         const { email, password } = values;
 
         if (!email?.value || !password?.value) return;
         if (email.message || password.message) return;
 
-        setError("");
-
-        try {
-            const response = await login({
-                email: email.value,
-                password: password.value
-            });
-
-            console.log("Login response:", response);
-
-            callbackSetIsAuth(true);
-            console.log("Auth state updated");
-
-            navigate("/dashboard");
-            console.log("Navigation called");
-
-        } catch (error) {
-            console.error("Login exception:", error);
-
-            if (error instanceof ApiError) {
-                setError(error.data.error.message);
-            } else {
-                setError("Unexpected error");
-            }
-        }
+        await execute(() => login({
+            email: email.value,
+            password: password.value
+        }));
     };
 
     return (

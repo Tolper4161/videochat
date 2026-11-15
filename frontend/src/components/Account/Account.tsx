@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import ButtonIcon from "../ButtonIcon/ButtonIcon";
 import "./Account.css";
 import AccountContextMenu from "./AccountContextMenu/AccountContextMenu";
-import AccountModal from "./AccountModal/AccountModal";
+import AccountModalContainer from "../../containers/AccountModalContainer/AccountModalContainer";
 
 export interface AccountProps {
     callbackSetIsAuth: (isAuth: boolean) => void;
@@ -90,9 +90,9 @@ const Account = ({
                 />
             </div>
 
-            <AccountModal
+            <AccountModalContainer
                 isOpen={isModalOpen}
-                closeCallback={closeModal}
+                closeCallback={() => setIsModalOpen(false)}
             />
         </div>
     );

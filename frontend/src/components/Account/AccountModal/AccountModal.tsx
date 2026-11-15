@@ -1,16 +1,29 @@
-import { Form, type IFormContent } from "../../Form/Form";
+import { Form, type IFormContent, type IInput } from "../../Form/Form";
 import { validateEmail, validatePassword, validateUsername } from "../../LoginForm/LoginFormValidation";
 import "./AccountModal.css";
 
 interface AccountModalProps {
     isOpen: boolean;
     closeCallback: () => void;
+    initialValues: Record<string, string>;
+    error: string;
+    isLoading: boolean;
+    onSubmit: (values: Record<string, IInput>) => void;
+    onValuesChange: (values: Record<string, IInput>) => void;
+    isSubmitDisabled: boolean;
 }
 
 const AccountModal = ({
     isOpen,
-    closeCallback
+    closeCallback,
+    initialValues,
+    error,
+    isLoading,
+    onSubmit,
+    onValuesChange,
+    isSubmitDisabled
 }: AccountModalProps) => {
+
     const content: IFormContent = [
         {
             label: { text: "Email" },
@@ -34,13 +47,25 @@ const AccountModal = ({
             }
         },
         {
-            label: { text: "Change Password" },
+            label: { text: "Current Password" },
             input: {
                 type: "password",
-                name: "password",
+                name: "old_password",
+                placeholder: "Enter your current password",
+                id: "old_password"
+            }
+        },
+        {
+            label: { text: "New Password" },
+            input: {
+                type: "password",
+                name: "new_password",
                 placeholder: "Enter your new password",
-                id: "password",
-                validation: (value: string) => validatePassword(value)
+                id: "new_password",
+                validation: (value: string) => {
+                    if (!value) return { isCorrect: true };
+                    return validatePassword(value);
+                }
             }
         }
     ];
@@ -67,11 +92,20 @@ const AccountModal = ({
                     />
                 </div>
 
-                <Form
-                    className="account-modal__content"
-                    content={content}
-                    submitBtnName="Save Changes"
-                />
+                {isLoading ? (
+                    <div>Loading account...</div>
+                ) : (
+                    <Form
+                        className="account-modal__content"
+                        content={content}
+                        initialValues={initialValues}
+                        submitBtnName="Save Changes"
+                        error={error}
+                        onSubmit={onSubmit}
+                        onValuesChange={onValuesChange}
+                        submitDisabled={isSubmitDisabled}
+                    />
+                )}
             </div>
         </div>
     );

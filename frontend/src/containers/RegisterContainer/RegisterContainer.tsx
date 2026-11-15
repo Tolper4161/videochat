@@ -1,10 +1,7 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-
 import { register } from "../../api/auth";
 import type { IInput } from "../../components/Form/Form";
 import RegisterForm from "../../components/RegisterForm/RegisterForm";
-import { ApiError } from "../../api/client";
+import { useAuthSubmit } from "../../hooks/useAuthSudmit";
 
 interface IRegisterContainer {
     className?: string;
@@ -15,33 +12,23 @@ const RegisterContainer = ({
     className = "",
     callbackSetIsAuth
 }: IRegisterContainer) => {
-    const [error, setError] = useState("");
-    const navigate = useNavigate();
+    const { error, execute } = useAuthSubmit({
+        callbackSetIsAuth
+    });
 
-    const handleSubmit = async (values: Record<string, IInput>) => {
+    const handleSubmit = async (
+        values: Record<string, IInput>
+    ) => {
         const { email, username, password } = values;
 
         if (!email?.value || !username?.value || !password?.value) return;
         if (email.message || username.message || password.message) return;
 
-        setError("");
-
-        try {
-            await register({
-                email: email.value,
-                username: username.value,
-                password: password.value
-            });
-
-            callbackSetIsAuth(true);
-            navigate("/dashboard");
-        } catch (error) {
-            if (error instanceof ApiError) {
-                setError(error.data.error.message);
-            } else {
-                setError("Unexpected error");
-            }
-        }
+        await execute(() => register({
+            email: email.value,
+            username: username.value,
+            password: password.value
+        }));
     };
 
     return (

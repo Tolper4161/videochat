@@ -11,7 +11,7 @@ export interface IRegisterData {
     password: string;
 }
 
-interface IUser {
+export interface IUser {
     id: number;
     username: string;
     email: string;
@@ -40,5 +40,22 @@ export function register(data: IRegisterData) {
 export function logout() {
     return apiRequest<IUser>("/api/users/logout", {
         method: "POST"
+    });
+}
+
+export function editUsername(username: string) {
+    return apiRequest<IUser>("/api/users/edit/username", {
+        method: "PATCH",
+        body: JSON.stringify({ username })
+    });
+}
+
+export function editPassword(old_password: string, new_password: string) {
+    return apiRequest<IUser>("/api/users/edit/password", {
+        method: "PATCH",
+        body: JSON.stringify({
+            old_password,
+            new_password
+        })
     });
 }

@@ -8,9 +8,18 @@ interface IButton {
     icon?: string;
     onClick?: React.MouseEventHandler<HTMLButtonElement>;
     children: React.ReactNode;
+    disabled?: boolean;
 }
 
-const Button = ({ className="", type="button", background="blue-bg", icon="", onClick, children } : IButton) => {
+const Button = ({
+    className="",
+    type="button",
+    background="blue-bg",
+    icon="",
+    onClick,
+    children,
+    disabled=false
+} : IButton) => {
 
 
     return (
@@ -18,6 +27,7 @@ const Button = ({ className="", type="button", background="blue-bg", icon="", on
             className={ `btn ${ icon ? "icon " + icon : "" } ${ background } ${ className }` }
             type={ type }
             onClick={ onClick }
+            disabled={ disabled }
         >
             { children }
         </button>

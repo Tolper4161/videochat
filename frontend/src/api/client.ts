@@ -22,6 +22,7 @@ export class ApiError extends Error {
     constructor(status: number, data: IErrorData) {
         super(data.error.message);
 
+        this.name = "ApiError";
         this.status = status;
         this.data = data;
     }

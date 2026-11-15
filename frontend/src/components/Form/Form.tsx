@@ -26,6 +26,9 @@ interface IForm {
     onSubmit?: (values: Record<string, IInput>) => void;
     error?: string;
     content: IFormContent;
+    initialValues?: Record<string, string>;
+    submitDisabled?: boolean;
+    onValuesChange?: (values: Record<string, IInput>) => void;
 }
 
 export interface IFormValidationJson {
@@ -40,9 +43,23 @@ const Form = ({
     submitBtnName,
     isLineGrid=false,
     onSubmit,
-    content
+    content,
+    initialValues={},
+    submitDisabled = false,
+    onValuesChange
 }: IForm) => {
-    const [inputs, setInputs] = useState<Record<string, IInput>>({});
+    const [inputs, setInputs] = useState<Record<string, IInput>>(() => {
+        const initialInputs: Record<string, IInput> = {};
+
+        Object.entries(initialValues).forEach(([name, value]) => {
+            initialInputs[name] = {
+                value,
+                message: ""
+            };
+        });
+
+        return initialInputs;
+    });
 
     const handleError = (name: string, message: string) => {
         setInputs(prev => ({
@@ -56,14 +73,20 @@ const Form = ({
     };
 
     const handleChange = (name: string, value: string) => {
-        setInputs(prev => ({
-            ...prev,
-            [name]: {
-                ...prev[name],
-                value,
-                message: prev[name]?.message ?? ""
-            }
-        }));
+        setInputs(prev => {
+            const updated = {
+                ...prev,
+                [name]: {
+                    ...prev[name],
+                    value,
+                    message: ""
+                }
+            };
+
+            onValuesChange?.(updated);
+
+            return updated;
+        });
     };
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -121,7 +144,7 @@ const Form = ({
                                     type={ input.type }
                                     name={ input.name }
                                     placeholder={ input.placeholder }
-                                    value={ input?.value }
+                                    value={inputs[input.name]?.value ?? ""}
                                     id={ input.id }
                                     onChange={ (value: string) => handleChange(input.name, value) }
                                     validation={ input?.validation }
@@ -140,7 +163,11 @@ const Form = ({
                 )}
             </div>
             {submitBtnName ? (
-                <Button className="form__btn" type="submit">
+                <Button
+                    className="form__btn"
+                    type="submit"
+                    disabled={submitDisabled}
+                >
                     {submitBtnName}
                 </Button>
             ) : ""}
