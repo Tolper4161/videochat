@@ -1,16 +1,26 @@
 import './Auth.css';
 import logoLargeImg from '../assets/img/logo-large.svg';
 import LoginContainer from '../containers/LoginContainer/LoginContainer';
+import { Link } from 'react-router';
 
-const LoginPage = () => {
+interface LoginPageProps {
+    callbackSetIsAuth: (isAuth: boolean) => void;
+};
+
+const LoginPage = ({
+    callbackSetIsAuth
+}: LoginPageProps) => {
     return (
         <section className="auth">
             <div className="auth__content">
                 <div className="auth__left">
                     <h1 className="auth__title">Welcome Back</h1>
-                    <LoginContainer className="auth__form" />
+                    <LoginContainer
+                        className="auth__form"
+                        callbackSetIsAuth={ callbackSetIsAuth }
+                    />
                     <span className="auth__">
-                        You haven’t an account yet? <a className="auth__link" href="./register.html">Sign up</a>
+                        You haven’t an account yet? <Link className="auth__link" to="/register">Sign up</Link>
                     </span>
                 </div>
                 <div className="auth__right">

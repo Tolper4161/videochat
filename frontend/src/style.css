@@ -69,3 +69,11 @@ button {
 .br-sm {
     display: none;
 }
+
+.color-white {
+    color: var(--white);
+}
+
+.color-red {
+    color: var(--red);
+}

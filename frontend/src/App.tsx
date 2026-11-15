@@ -1,24 +1,77 @@
-import { useState } from 'react';
-// import heroImg from './assets/hero.png'
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import DashboardPage from './pages/DashboardPage';
+import { useEffect, useState } from 'react';
+import { Route, Routes } from 'react-router';
+
 import "./App.css";
 
+import { account } from './api/auth';
+
+import RegisterPage from './pages/RegisterPage';
+import DashboardPage from './pages/DashboardPage';
+import LoginPage from './pages/LoginPage';
+
+import PageError from './components/PageError/NotFound';
+import RequireAuth from './components/RequireAuth/RequireAuth';
+import RequireGuest from './components/RequireGuest/RequireGuest';
 
 function App() {
-  const [count, setCount] = useState(0);
-  const isAuth = true;
+  const [isAuth, setIsAuth] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        await account();
+        setIsAuth(true);
+      } catch {
+        setIsAuth(false);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
 
   return (
-    <>
-    {
-      isAuth
-      ? <DashboardPage />
-      : <LoginPage />
-    }
-    </>
-  )
+    <Routes>
+      <Route
+        path="/login"
+        element={
+          <RequireGuest isAuth={isAuth}>
+            <LoginPage
+              callbackSetIsAuth={ (isAuth: boolean) => setIsAuth(isAuth) }
+            />
+          </RequireGuest>
+        }
+      />
+
+      <Route
+        path="/register"
+        element={
+          <RequireGuest isAuth={isAuth}>
+            <RegisterPage
+              callbackSetIsAuth={ (isAuth: boolean) => setIsAuth(isAuth) }
+            />
+          </RequireGuest>
+        }
+      />
+
+      <Route
+        path="/dashboard"
+          element={
+            <RequireAuth isAuth={isAuth}>
+              <DashboardPage callbackSetIsAuth={ (isAuth: boolean) => setIsAuth(isAuth) } />
+            </RequireAuth>
+          }
+        />
+
+        <Route path="*" element={<PageError code={404} />} />
+      </Routes>
+    );
 }
 
-export default App
+export default App;

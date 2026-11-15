@@ -1,11 +1,17 @@
-import { Form, type IFormContent } from '../Form/Form.tsx';
-import './LoginForm.css';
+import { Form, type IFormContent, type IInput } from '../Form/Form.tsx';
+import { validateEmail, validatePassword } from './LoginFormValidation.ts';
 
 interface ILoginForm {
-    className?: string
+    className?: string;
+    error?: string;
+    onSubmit: (values: Record<string, IInput>) => void;
 }
 
-const LoginForm = ({ className="" }: ILoginForm) => {
+const LoginForm = ({
+    className="",
+    error="",
+    onSubmit
+}: ILoginForm) => {
     const content: IFormContent = [
         {
             label: { text: "Email" },
@@ -13,7 +19,8 @@ const LoginForm = ({ className="" }: ILoginForm) => {
                 type: "email",
                 name: "email",
                 placeholder: "example@email.com",
-                id: "email"
+                id: "email",
+                validation: (value: string) => validateEmail(value)
             }
         },
         {
@@ -22,12 +29,21 @@ const LoginForm = ({ className="" }: ILoginForm) => {
                 type: "password",
                 name: "password",
                 placeholder: "Enter your password",
-                id: "password"
+                id: "password",
+                validation: (value: string) => validatePassword(value)
             }
         }
     ];
 
-    return <Form className={ className } submitBtnName="Sign In" content={ content } />;
+    return (
+        <Form
+            className={ className }
+            error={error}
+            submitBtnName="Sign In"
+            onSubmit={(values: Record<string, IInput>) => onSubmit(values)}
+            content={ content }
+        />
+    );
 };
 
 export default LoginForm;

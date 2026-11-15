@@ -2,17 +2,19 @@ import './DashboardPage.css';
 import './panel.css';
 import './mobile-nav.css';
 import Sidebar from '../components/Sidebar/Sidebar';
-// import RoomOptions from '../components/RoomOptions/RoomOptions';
 import Navbar from '../components/Navbar/Navbar';
-// import NoAccess from '../components/NoAccess/NoAccess';
 import Room from '../components/Room/Room';
-// import PageError from '../components/PageError/NotFound';
+import { logout } from '../api/auth';
 
-const DashboardPage = () => {
+interface DashboardPageProps {
+    callbackSetIsAuth: (isAuth: boolean) => void
+}
+
+const DashboardPage = ({ callbackSetIsAuth }: DashboardPageProps) => {
     return (
         <section className="dashboard">
             <Navbar />
-            <Sidebar />
+            <Sidebar callbackSetIsAuth={ callbackSetIsAuth } callbackLogout={ async () => await logout() } />
             {/* <RoomOptions /> */}
             {/* <PageError code={ 500 } /> */}
             {/* <NoAccess isOwner={true} /> */}

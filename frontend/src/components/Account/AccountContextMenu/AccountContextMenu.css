@@ -1,0 +1,25 @@
+.account-context-group {
+    position: relative;
+}
+
+.account-context-menu {
+    display: flex;
+    flex-flow: column;
+    gap: 0.5rem;
+    min-width: 120px;
+    border: 1px solid var(--gray-3);
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    margin: 0px;
+    position: absolute;
+    left: 100%;
+    bottom: 0px;
+    list-style-type: none;
+    background-color: var(--gray-2);
+    z-index: 1;
+}
+
+.account-context-menu_closed {
+    display: none;
+}
+

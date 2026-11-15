@@ -89,3 +89,8 @@
     background: url(./assets/img/icons/icon-menu.svg);
     background-size: cover;
 }
+
+.icon-close::before {
+    background: url(./assets/img/icons/icon-close.svg);
+    background-size: cover;
+}

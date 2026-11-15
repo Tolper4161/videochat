@@ -1,16 +1,25 @@
 import './Auth.css';
 import logoLargeImg from '../assets/img/logo-large.svg';
 import RegisterContainer from '../containers/RegisterContainer/RegisterContainer';
+import { Link } from 'react-router';
 
-const RegisterPage = () => {
+interface RegisterPageProps {
+    callbackSetIsAuth: (isAuth: boolean) => void;
+};
+
+const RegisterPage = ({ callbackSetIsAuth }: RegisterPageProps) => {
     return (
         <section className="auth">
             <div className="auth__content">
                 <div className="auth__left">
-                    <h1 className="auth__title">Welcome Back</h1>
-                    <RegisterContainer className="auth__form" />
+                    <h1 className="auth__title">Create New Account</h1>
+                    <RegisterContainer
+                        className="auth__form"
+                        callbackSetIsAuth={ callbackSetIsAuth }
+                    />
                     <span className="auth__">
-                        You haven’t an account yet? <a className="auth__link" href="./register.html">Sign up</a>
+                        Already have an account? <Link className="auth__link" to="/login">Sign in</Link>
+                        
                     </span>
                 </div>
                 <div className="auth__right">

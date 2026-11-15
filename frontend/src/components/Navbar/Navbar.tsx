@@ -1,8 +1,11 @@
 import "./Navbar.css";
 import NavbarButtonsList from "./NavbarButtonsList/NavbarButtonsList";
 import minLogoImg from "../../assets/img/logo-min.svg";
+import { useNavigate } from "react-router-dom";
 
 const Navbar = () => {
+    useNavigate
+
     const mainBtnsData = [
         {
             icon: "icon-home",
