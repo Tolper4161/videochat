@@ -7,14 +7,25 @@ import Room from '../components/Room/Room';
 import { logout } from '../api/auth';
 
 interface DashboardPageProps {
+    username: string;
+    setUsername: (newUsername: string) => void;
     callbackSetIsAuth: (isAuth: boolean) => void
 }
 
-const DashboardPage = ({ callbackSetIsAuth }: DashboardPageProps) => {
+const DashboardPage = ({
+    username,
+    setUsername,
+    callbackSetIsAuth
+}: DashboardPageProps) => {
     return (
         <section className="dashboard">
             <Navbar />
-            <Sidebar callbackSetIsAuth={ callbackSetIsAuth } callbackLogout={ async () => await logout() } />
+            <Sidebar
+                username={ username }
+                setUsername={ setUsername }
+                callbackSetIsAuth={ callbackSetIsAuth }
+                callbackLogout={ async () => await logout() }
+            />
             {/* <RoomOptions /> */}
             {/* <PageError code={ 500 } /> */}
             {/* <NoAccess isOwner={true} /> */}

@@ -9,13 +9,15 @@ export interface AccountProps {
     callbackLogout: () => void;
     avatarImg: string;
     username: string;
+    setUsername: (newUsername: string) => void;
 }
 
 const Account = ({
     callbackSetIsAuth,
     callbackLogout,
     avatarImg,
-    username
+    username,
+    setUsername
 }: AccountProps) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -93,6 +95,7 @@ const Account = ({
             <AccountModalContainer
                 isOpen={isModalOpen}
                 closeCallback={() => setIsModalOpen(false)}
+                setUsername={ setUsername }
             />
         </div>
     );

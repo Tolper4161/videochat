@@ -16,11 +16,14 @@ import RequireGuest from './components/RequireGuest/RequireGuest';
 function App() {
   const [isAuth, setIsAuth] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [username, setUsername] = useState("");
 
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        await account();
+        const response = await account();
+        setUsername(response.username);
+
         setIsAuth(true);
       } catch {
         setIsAuth(false);
@@ -64,7 +67,11 @@ function App() {
         path="/dashboard"
           element={
             <RequireAuth isAuth={isAuth}>
-              <DashboardPage callbackSetIsAuth={ (isAuth: boolean) => setIsAuth(isAuth) } />
+              <DashboardPage
+                username={ username }
+                setUsername={ (newUsername: string) => setUsername(newUsername) }
+                callbackSetIsAuth={ (isAuth: boolean) => setIsAuth(isAuth) }
+              />
             </RequireAuth>
           }
         />

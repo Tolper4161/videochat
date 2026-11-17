@@ -10,11 +10,15 @@ import type { FriendItemProps } from "../FriendsList/FriendItem";
 import Account from "../Account/Account";
 
 interface SidebarProps {
-    callbackSetIsAuth: (isAuth: boolean) => void,
+    username: string;
+    setUsername: (newUsername: string) => void;
+    callbackSetIsAuth: (isAuth: boolean) => void;
     callbackLogout: () => void;
 }
 
 const Sidebar = ({
+    username,
+    setUsername,
     callbackSetIsAuth,
     callbackLogout
 }: SidebarProps) => {
@@ -45,7 +49,8 @@ const Sidebar = ({
             <div className="panel-footer">
                 <Account
                     avatarImg={ avatarImg }
-                    username={ "Tolper4161" }
+                    username={ username }
+                    setUsername={ setUsername }
                     callbackSetIsAuth={ callbackSetIsAuth }
                     callbackLogout={ callbackLogout } />
             </div>

@@ -16,11 +16,13 @@ import { getErrorMessage } from "../../utils/handleApiError";
 interface AccountModalContainerProps {
     isOpen: boolean;
     closeCallback: () => void;
+    setUsername: (newUsername: string) => void;
 }
 
 const AccountModalContainer = ({
     isOpen,
-    closeCallback
+    closeCallback,
+    setUsername
 }: AccountModalContainerProps) => {
     const [user, setUser] = useState<IUser | null>(null);
     const [error, setError] = useState("");
@@ -122,7 +124,9 @@ const AccountModalContainer = ({
 
         try {
             if (username.trim() !== user.username) {
-                await editUsername(username.trim());
+                const new_username = username.trim();
+                setUsername(new_username);
+                await editUsername(new_username);
             }
 
             if (newPassword) {
