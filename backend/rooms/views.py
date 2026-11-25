@@ -4,25 +4,39 @@ from django.views.decorators.http import require_http_methods
 import json
 from rooms.models import Room
 
+# Если room_id = MY_ROOM_TRIGGER при выполнении get запроса на получение данных о комнате,
+# то будет отдана комната текущего пользователя, от которого был прислан запрос.
+MY_ROOM_TRIGGER = "my"
+
 
 @require_http_methods(["GET"])
-def get_room_general(request):
+def get_room_general(request, room_id):
     try:
         if not (request.user.is_authenticated):
             return JsonResponse(
                 {"error": {"code": "not_authenticated", "message": "Требуется авторизация"}},
                 status=401
             )
-
         try:
-            room = Room.objects.get(created_by=request.user)
-            return JsonResponse({
-                "id": str(room.id),
-                "title": room.title
-            }, status=200)
+            # Если room_id == my
+            if room_id == MY_ROOM_TRIGGER:
+                room = Room.objects.get(created_by=request.user)
+                return JsonResponse({
+                    "id": str(room.id),
+                    "title": room.title
+                }, status=200)
+
+            # Если room_id содержит uuid
+            else:
+                room = Room.objects.get(pk=room_id)
+                return JsonResponse({
+                    "id": str(room.id),
+                    "title": room.title
+                }, status=200)
+
         except Room.DoesNotExist:
             return JsonResponse(
-                {"error": {"code": "not_found", "message": "Комната для данного пользователя не найдена"}},
+                {"error": {"code": "not_found", "message": "Комната не найдена"}},
                 status=404
             )
 

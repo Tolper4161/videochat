@@ -30,6 +30,6 @@ urlpatterns = [
     path('api/users/edit/username', update_username),
     path('api/users/edit/password', update_password),
 
-    path('api/rooms/general', get_room_general),
+    path('api/rooms/general/<room_id>', get_room_general),
     path('api/rooms/edit', update_room_title),
 ]
