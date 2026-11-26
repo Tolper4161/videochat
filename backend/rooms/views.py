@@ -63,7 +63,11 @@ def update_room_title(request):
                     "error": {
                         "code": "validation_error",
                         "message": "Переданные данные не прошли проверку",
-                        "details": {"username": "Название комнаты не может быть пустым"}
+                        "details": {
+                            "title": [
+                                "Название комнаты не может быть пустым"
+                            ]
+                        }
                     }
                 },
                 status=422
