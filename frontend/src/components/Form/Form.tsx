@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Button from '../Button/Button';
 import Input, { type InputProps } from '../Input/Input';
 import './Form.css';
@@ -60,6 +60,25 @@ const Form = ({
 
         return initialInputs;
     });
+    
+    useEffect(() => {
+        setInputs(prev => {
+            const updated: Record<string, IInput> = {
+                ...prev
+            };
+
+            Object.entries(initialValues).forEach(([name, value]) => {
+                if (prev[name]?.value !== value) {
+                    updated[name] = {
+                        value,
+                        message: ""
+                    };
+                }
+            });
+
+                return updated;
+        });
+    }, [initialValues]);
 
     const handleError = (name: string, message: string) => {
         setInputs(prev => ({
@@ -73,20 +92,17 @@ const Form = ({
     };
 
     const handleChange = (name: string, value: string) => {
-        setInputs(prev => {
-            const updated = {
-                ...prev,
-                [name]: {
-                    ...prev[name],
-                    value,
-                    message: ""
-                }
-            };
+        const updated = {
+            ...inputs,
+            [name]: {
+                ...inputs[name],
+                value,
+                message: ""
+            }
+        };
 
-            onValuesChange?.(updated);
-
-            return updated;
-        });
+        setInputs(updated);
+        onValuesChange?.(updated);
     };
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {

@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import './Input.css'
+import './Input.css';
 import type { IFormValidationJson } from '../Form/Form';
 
 export interface InputProps {
@@ -18,45 +17,38 @@ const Input = ({
     type,
     name,
     placeholder,
-    value,
+    value = "",
     id,
-    disabled=false,
+    disabled = false,
     onChange,
     validation,
     error
 }: InputProps) => {
-    const [currentValue, setCurrentValue] = useState(value || "");
 
-    const handleChange = (value: string) => {
-        setCurrentValue(value);
-
-        if (onChange) {
-            onChange(value);
-        }
+    const handleChange = (newValue: string) => {
+        onChange?.(newValue);
 
         if (validation) {
-            const validationResult = validation(value);
+            const result = validation(newValue);
 
-            if (error) {
-                if (!validationResult.isCorrect) {
-                    error(validationResult.message || "Unrecoverable error");
-                } else {
-                    error("");
-                }
-            }
+            error?.(
+                result.isCorrect
+                    ? ""
+                    : result.message || "Unrecoverable error"
+            );
         }
     };
 
     return (
         <input
-            type={ type }
-            name={ name }
-            placeholder={ placeholder }
-            value={ currentValue }
-            id={ id }
+            type={type}
+            name={name}
+            placeholder={placeholder}
+            value={value}
+            id={id}
             className="form-line-input"
             onChange={(event) => handleChange(event.target.value)}
-            disabled={ disabled }
+            disabled={disabled}
         />
     );
 };

@@ -1,19 +1,27 @@
 import "./Navbar.css";
 import NavbarButtonsList from "./NavbarButtonsList/NavbarButtonsList";
 import minLogoImg from "../../assets/img/logo-min.svg";
-import { useNavigate } from "react-router-dom";
+import { DashboardState } from "../../pages/DashboardPage";
 
-const Navbar = () => {
-    useNavigate
+interface NavbarProps {
+    state: DashboardState;
+    setState: (state: DashboardState) => void;
+}
 
+const Navbar = ({ state, setState }: NavbarProps) => {
     const mainBtnsData = [
         {
             icon: "icon-home",
+            onClick: () => setState(DashboardState.Home),
+            active: state === DashboardState.Home
         },
         {
-            icon: "icon-videochat"
+            icon: "icon-videochat",
+            onClick: () => setState(DashboardState.Room),
+            active: state === DashboardState.Room
         }
     ];
+
     const bottomBtnsData = [
         {
             icon: "icon-bell"
@@ -29,15 +37,26 @@ const Navbar = () => {
                 <div className="nav__header">
                     <a href="#" className="nav-logo-link">
                         <img
-                            src={ minLogoImg }
+                            src={minLogoImg}
                             alt="Min Logo"
                             className="nav-logo"
                         />
                     </a>
+
                     <hr className="nav__line" />
-                    <NavbarButtonsList className="nav-main" btnPostfixClassName="nav-btn" data={ mainBtnsData } />
+
+                    <NavbarButtonsList
+                        className="nav-main"
+                        btnPostfixClassName="nav-btn"
+                        data={mainBtnsData}
+                    />
                 </div>
-                <NavbarButtonsList className="nav-footer" btnPostfixClassName="nav-btn" data={ bottomBtnsData } />
+
+                <NavbarButtonsList
+                    className="nav-footer"
+                    btnPostfixClassName="nav-btn"
+                    data={bottomBtnsData}
+                />
             </div>
         </nav>
     );
