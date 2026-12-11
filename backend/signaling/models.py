@@ -165,3 +165,7 @@ class RoomParticipantService:
     async def set_camera_status(self, room_id, participant_id, status):
         async with self.locker:
             self.consumers[room_id][participant_id].camera_enabled = bool(status)
+
+    async def call_exists(self, room_id):
+        async with self.locker:
+            return room_id in self.consumers

@@ -8,6 +8,7 @@ import Room from '../components/Room/Room';
 import RoomOptions from '../components/RoomOptions/RoomOptions';
 
 import { logout } from '../api/auth';
+import { getCallStatus } from '../api/signaling';
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -31,14 +32,14 @@ const DashboardPage = ({
 }: DashboardPageProps) => {
     const [state, setState] = useState(DashboardState.Home);
 
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
 
-    const [roomConnection, setRoomConnection] = useState<string | null>(
-        searchParams.get("room-connection")
-    );
+    const roomConnection = searchParams.get("room-connection");
 
     const [myRoom, setMyRoom] = useState<IRoom | null>(null);
-    const [connectedRoom, setConnectedRoom] = useState<IRoom | null>(null); 
+    const [connectedRoom, setConnectedRoom] = useState<IRoom | null>(null);
+    const [isCallActive, setIsCallActive] = useState(false);
+    const [isOwner, setIsOwner] = useState(false);
 
     const handleRoomUpdated = useCallback((updatedRoom: IRoom) => {
         setMyRoom(updatedRoom);
@@ -50,23 +51,42 @@ const DashboardPage = ({
                 const myRoomData = await getMyRoom();
                 setMyRoom(myRoomData);
 
-                if (
-                    roomConnection &&
-                    roomConnection !== myRoomData.id
-                ) {
-                    const connectedRoomData = await getRoom(roomConnection);
-                    setConnectedRoom(connectedRoomData);
-                    setState(DashboardState.Room);
-                } else {
-                    setConnectedRoom(null);
+                // Если комната в URL не указана — перенаправляем в свою
+                if (!roomConnection) {
+                    setSearchParams(
+                        { "room-connection": myRoomData.id },
+                        { replace: true }
+                    );
+                    return;
                 }
+
+                // Пользователь открыл собственную комнату
+                if (roomConnection === myRoomData.id) {
+                    setConnectedRoom(myRoomData);
+                    setIsOwner(true);
+                    setIsCallActive(false);
+                    setState(DashboardState.Room);
+                    return;
+                }
+
+                // Пользователь подключается к чужой комнате
+                const connectedRoomData = await getRoom(roomConnection);
+                setConnectedRoom(connectedRoomData);
+
+                const callStatus = await getCallStatus(roomConnection);
+                setIsCallActive(callStatus.active);
+                setIsOwner(callStatus.isOwner);
+
+                setState(DashboardState.Room);
+
             } catch (error) {
                 console.error(error);
+                setIsCallActive(false);
             }
         };
 
         loadRoom();
-    }, [roomConnection]);
+    }, [roomConnection, setSearchParams]);
 
     return (
         <section className="dashboard">
@@ -91,7 +111,12 @@ const DashboardPage = ({
                 )}
 
                 {state === DashboardState.Room && (
-                    <Room />
+                    <Room
+                        myRoom={myRoom}
+                        connectedRoom={connectedRoom}
+                        isCallActive={isCallActive}
+                        isOwner={ isOwner }
+                    />
                 )}
             </main>
         </section>
@@ -99,7 +124,3 @@ const DashboardPage = ({
 };
 
 export default DashboardPage;
-
-// myRoom | connectedRoom
-// +      | -
-// +      | +

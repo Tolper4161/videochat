@@ -21,4 +21,12 @@ class Room(models.Model):
     @staticmethod
     @database_sync_to_async
     def async_is_owner(user_id, room_id):
-        return Room.objects.filter(pk=room_id, created_by_id=user_id).exists()
+        room = Room.objects.filter(pk=room_id).values(
+            "id", "created_by_id"
+        ).first()
+
+        print("USER ID:", user_id)
+        print("ROOM ID:", room_id)
+        print("ROOM DATA:", room)
+
+        return room is not None and str(room["created_by_id"]) == str(user_id)

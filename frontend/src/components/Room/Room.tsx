@@ -5,8 +5,23 @@ import avatar1Img from "../../assets/img/avatars/avatar-boy.svg";
 import avatar2Img from "../../assets/img/avatars/avatar-woman1.svg";
 import avatar3Img from "../../assets/img/avatars/avatar-man2.svg";
 import avatar4Img from "../../assets/img/avatars/avatar-man1.svg";
+import NoAccess from "../NoAccess/NoAccess";
+import type { IRoom } from "../../api/room";
+import { useState } from "react";
 
-const Room = () => {
+interface RoomProps {
+    myRoom: IRoom | null;
+    connectedRoom: IRoom | null;
+    isCallActive: boolean;
+    isOwner: boolean;
+}
+
+const Room = ({
+    myRoom,
+    connectedRoom,
+    isCallActive,
+    isOwner
+}: RoomProps) => {
     const usersData: IUserData[] = [
         {
             username: "Tolper4161",
@@ -26,30 +41,38 @@ const Room = () => {
             avatar: avatar4Img
         }
     ];
-    const title = "Tolper4161 Room";
+    
+    const [title, setTitle] = useState(connectedRoom?.title || myRoom?.title || "Room");
 
     return (
-        <section className="videochat">
-            <div className="room">
-                <span className="room__title">{ title }</span>
-                <div className="room__content">
-                    <ul className="room-video">
-                        {
-                            usersData.map((userData) => (
-                                <li className="room-video-item">
-                                    <RoomVideo
-                                        username={userData.username}
-                                        avatar={ userData.avatar }
-                                        isOwner={userData.isOwner}
-                                    />
-                                </li>
-                            ))
-                        }
-                    </ul>
+        isCallActive ? (
+            <section className="videochat">
+                <div className="room">
+                    <span className="room__title">{ title }</span>
+                    <div className="room__content">
+                        <ul className="room-video">
+                            {
+                                usersData.map((userData) => (
+                                    <li className="room-video-item">
+                                        <RoomVideo
+                                            username={userData.username}
+                                            avatar={ userData.avatar }
+                                            isOwner={userData.isOwner}
+                                        />
+                                    </li>
+                                ))
+                            }
+                        </ul>
+                    </div>
                 </div>
-            </div>
-            <Control />
-        </section>
+                <Control />
+            </section>
+        ) : (
+            <NoAccess
+                title={ title }
+                isOwner={ isOwner }
+            />
+        )
     );
 };
 

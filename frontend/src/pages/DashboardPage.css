@@ -11,6 +11,10 @@
     padding-left: 0px;
 }
 
+.dashboard__content {
+    height: 100%;
+}
+
 .options {
     margin-left: 1.5rem;
 }
