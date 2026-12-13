@@ -26,8 +26,6 @@ async def get_call_status(request, room_id):
         is_active = await SignalingConsumer.room_service.call_exists(room_id)
         is_owner = await Room.async_is_owner(request.user.id, room_id)
 
-        print(is_active, is_owner)
-
         return JsonResponse({
             "active": is_active,
             "isOwner": is_owner

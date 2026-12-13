@@ -37,6 +37,8 @@ export interface IFormValidationJson {
     correct?: string;
 }
 
+const EMPTY_INITIAL_VALUES: Record<string, string> = {};
+
 const Form = ({
     className="",
     error="",
@@ -44,7 +46,7 @@ const Form = ({
     isLineGrid=false,
     onSubmit,
     content,
-    initialValues={},
+    initialValues = EMPTY_INITIAL_VALUES,
     submitDisabled = false,
     onValuesChange
 }: IForm) => {
@@ -63,9 +65,8 @@ const Form = ({
     
     useEffect(() => {
         setInputs(prev => {
-            const updated: Record<string, IInput> = {
-                ...prev
-            };
+            const updated = { ...prev };
+            let hasChanges = false;
 
             Object.entries(initialValues).forEach(([name, value]) => {
                 if (prev[name]?.value !== value) {
@@ -73,10 +74,11 @@ const Form = ({
                         value,
                         message: ""
                     };
+                    hasChanges = true;
                 }
             });
 
-                return updated;
+            return hasChanges ? updated : prev;
         });
     }, [initialValues]);
 

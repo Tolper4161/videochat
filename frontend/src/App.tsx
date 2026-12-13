@@ -46,7 +46,8 @@ function App() {
         element={
           <RequireGuest isAuth={isAuth}>
             <LoginPage
-              callbackSetIsAuth={ (isAuth: boolean) => setIsAuth(isAuth) }
+              callbackSetIsAuth={setIsAuth}
+              callbackSetUsername={setUsername}
             />
           </RequireGuest>
         }
@@ -57,7 +58,8 @@ function App() {
         element={
           <RequireGuest isAuth={isAuth}>
             <RegisterPage
-              callbackSetIsAuth={ (isAuth: boolean) => setIsAuth(isAuth) }
+              callbackSetIsAuth={setIsAuth}
+              callbackSetUsername={setUsername}
             />
           </RequireGuest>
         }

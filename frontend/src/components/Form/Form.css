@@ -20,7 +20,6 @@
     display: grid;
     grid-template-columns: 212px 1fr;
     align-items: center;
-    gap: 1.5rem;
 }
 
 .form-line-label {

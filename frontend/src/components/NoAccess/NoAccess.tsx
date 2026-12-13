@@ -4,6 +4,9 @@ import "./NoAccess.css";
 interface NoAccessProps {
     isOwner: boolean;
     title: string;
+    onStartCall?: () => void;
+    onRefreshPage?: () => void;
+    startDisabled?: boolean;
 }
 
 const content = {
@@ -21,7 +24,10 @@ const content = {
 
 const NoAccess = ({
     isOwner,
-    title
+    title,
+    onStartCall,
+    onRefreshPage,
+    startDisabled = false
 }: NoAccessProps) => {
     const { btnText, btnBg } = content[isOwner ? "owner" : "user"];
     
@@ -41,7 +47,14 @@ const NoAccess = ({
                         </div>
                     </div>
                     <div className="no-access__btns">
-                        <Button className="no-access__btn" background={ btnBg }>{ btnText }</Button>
+                        <Button
+                            className="no-access__btn"
+                            background={ btnBg }
+                            onClick={isOwner ? onStartCall : onRefreshPage}
+                            disabled={isOwner && startDisabled}
+                        >
+                            { btnText }
+                        </Button>
                     </div>
                 </div>
             </div>

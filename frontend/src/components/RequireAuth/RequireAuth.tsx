@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 
 interface IRequireAuth {
     isAuth: boolean;
@@ -6,8 +6,16 @@ interface IRequireAuth {
 }
 
 const RequireAuth = ({ isAuth, children }: IRequireAuth) => {
+    const location = useLocation();
+
     if (!isAuth) {
-        return <Navigate to="/login" replace />;
+        return (
+            <Navigate
+                to={`/login${location.search}`}
+                replace
+                state={{ from: location }}
+            />
+        );
     }
 
     return children;

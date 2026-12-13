@@ -1,4 +1,5 @@
-import { Navigate } from 'react-router';
+
+import { Navigate, useLocation } from 'react-router';
 
 interface IRequireGuest {
     isAuth: boolean;
@@ -6,8 +7,21 @@ interface IRequireGuest {
 }
 
 const RequireGuest = ({ isAuth, children }: IRequireGuest) => {
+    const location = useLocation();
+
     if (isAuth) {
-        return <Navigate to="/dashboard" replace />;
+        const from = location.state?.from;
+
+        return (
+            <Navigate
+                to={
+                    from
+                        ? `${from.pathname}${from.search}${from.hash}`
+                        : "/dashboard"
+                }
+                replace
+            />
+        );
     }
 
     return children;

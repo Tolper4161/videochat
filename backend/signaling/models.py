@@ -153,7 +153,8 @@ class RoomParticipantService:
                         "username": current_participant.username,
                         "participant_id": str(current_participant.participant_id),
                         "micro_muted": bool(current_participant.micro_muted),
-                        "camera_enabled": bool(current_participant.camera_enabled)
+                        "camera_enabled": bool(current_participant.camera_enabled),
+                        "isOwner": current_participant.is_owner
                     }
                 )
             return participants_array
@@ -167,5 +168,5 @@ class RoomParticipantService:
             self.consumers[room_id][participant_id].camera_enabled = bool(status)
 
     async def call_exists(self, room_id):
-        async with self.locker:
-            return room_id in self.consumers
+        room_id = uuid.UUID(str(room_id))
+        return room_id in self.consumers

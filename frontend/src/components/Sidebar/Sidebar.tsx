@@ -13,7 +13,7 @@ interface SidebarProps {
     username: string;
     setUsername: (newUsername: string) => void;
     callbackSetIsAuth: (isAuth: boolean) => void;
-    callbackLogout: () => void;
+    callbackLogout: () => Promise<unknown>;
 }
 
 const Sidebar = ({

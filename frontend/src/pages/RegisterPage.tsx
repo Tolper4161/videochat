@@ -5,9 +5,13 @@ import { Link } from 'react-router';
 
 interface RegisterPageProps {
     callbackSetIsAuth: (isAuth: boolean) => void;
-};
+    callbackSetUsername: (username: string) => void;
+}
 
-const RegisterPage = ({ callbackSetIsAuth }: RegisterPageProps) => {
+const RegisterPage = ({
+    callbackSetIsAuth,
+    callbackSetUsername
+}: RegisterPageProps) => {
     return (
         <section className="auth">
             <div className="auth__content">
@@ -15,7 +19,8 @@ const RegisterPage = ({ callbackSetIsAuth }: RegisterPageProps) => {
                     <h1 className="auth__title">Create New Account</h1>
                     <RegisterContainer
                         className="auth__form"
-                        callbackSetIsAuth={ callbackSetIsAuth }
+                        callbackSetIsAuth={callbackSetIsAuth}
+                        callbackSetUsername={callbackSetUsername}
                     />
                     <span className="auth__">
                         Already have an account? <Link className="auth__link" to="/login">Sign in</Link>

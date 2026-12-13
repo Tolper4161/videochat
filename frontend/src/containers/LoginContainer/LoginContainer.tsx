@@ -6,14 +6,17 @@ import { useAuthSubmit } from "../../hooks/useAuthSudmit";
 interface ILoginContainer {
     className?: string;
     callbackSetIsAuth: (isAuth: boolean) => void;
+    callbackSetUsername: (username: string) => void;
 }
 
 const LoginContainer = ({
     className = "",
-    callbackSetIsAuth
+    callbackSetIsAuth,
+    callbackSetUsername
 }: ILoginContainer) => {
     const { error, execute } = useAuthSubmit({
-        callbackSetIsAuth
+        callbackSetIsAuth,
+        callbackSetUsername
     });
 
     const handleSubmit = async (

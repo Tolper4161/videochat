@@ -45,13 +45,28 @@
     background-size: cover;
 }
 
+.icon-microphone::before {
+    background: url(./assets/img/icons/icon-microphone.svg);
+    background-size: cover;
+}
+
 .icon-microphone-mute::before {
     background: url(./assets/img/icons/icon-microphone-mute.svg);
     background-size: cover;
 }
 
+.icon-microphone-gray::before {
+    background: url(./assets/img/icons/icon-microphone-gray.svg);
+    background-size: cover;
+}
+
 .icon-microphone-mute-gray::before {
     background: url(./assets/img/icons/icon-microphone-mute-gray.svg);
+    background-size: cover;
+}
+
+.icon-video::before {
+    background: url(./assets/img/icons/icon-video.svg);
     background-size: cover;
 }
 

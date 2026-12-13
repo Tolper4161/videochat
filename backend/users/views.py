@@ -1,4 +1,5 @@
 import uuid
+from typing import cast
 
 from django.contrib.auth import update_session_auth_hash
 from django.http import HttpResponse, JsonResponse
@@ -189,8 +190,13 @@ def user_login(request):
                 status=401
             )
         # Создаем сессию для пользователя
+        user = cast(User, user)
+
         login(request, user)
-        return HttpResponse(status=200)
+
+        return JsonResponse({
+            "username": user.username
+        }, status=200)
 
     except Exception as ex:
         return JsonResponse(

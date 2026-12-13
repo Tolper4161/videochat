@@ -1,7 +1,7 @@
 import type React from 'react';
 import './Button.css';
 
-interface IButton {
+interface ButtonProps {
     className?: string;
     type?: "button" | "submit" | "reset";
     background?: string;
@@ -19,8 +19,7 @@ const Button = ({
     onClick,
     children,
     disabled=false
-} : IButton) => {
-
+} : ButtonProps) => {
 
     return (
         <button

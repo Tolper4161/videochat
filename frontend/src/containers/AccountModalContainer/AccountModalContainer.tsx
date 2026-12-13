@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import AccountModal from "../../components/Account/AccountModal/AccountModal";
 import {
     account,
@@ -154,12 +154,12 @@ const AccountModalContainer = ({
         }
     };
 
-    const initialValues = {
+    const initialValues = useMemo(() => ({
         email: user?.email ?? "",
         username: user?.username ?? "",
         old_password: "",
         new_password: ""
-    };
+    }), [user]);
 
     return (
         <AccountModal

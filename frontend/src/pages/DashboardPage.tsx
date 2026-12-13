@@ -59,13 +59,12 @@ const DashboardPage = ({
                     );
                     return;
                 }
-
-                // Пользователь открыл собственную комнату
+                
                 if (roomConnection === myRoomData.id) {
                     setConnectedRoom(myRoomData);
                     setIsOwner(true);
                     setIsCallActive(false);
-                    setState(DashboardState.Room);
+                    setState(DashboardState.Home);
                     return;
                 }
 
@@ -99,7 +98,7 @@ const DashboardPage = ({
                 username={username}
                 setUsername={setUsername}
                 callbackSetIsAuth={callbackSetIsAuth}
-                callbackLogout={async () => await logout()}
+                callbackLogout={logout}
             />
 
             <main className="dashboard__content">

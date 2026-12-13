@@ -5,10 +5,12 @@ import { Link } from 'react-router';
 
 interface LoginPageProps {
     callbackSetIsAuth: (isAuth: boolean) => void;
-};
+    callbackSetUsername: (username: string) => void;
+}
 
 const LoginPage = ({
-    callbackSetIsAuth
+    callbackSetIsAuth,
+    callbackSetUsername
 }: LoginPageProps) => {
     return (
         <section className="auth">
@@ -18,6 +20,7 @@ const LoginPage = ({
                     <LoginContainer
                         className="auth__form"
                         callbackSetIsAuth={ callbackSetIsAuth }
+                        callbackSetUsername={callbackSetUsername}
                     />
                     <span className="auth__">
                         You haven’t an account yet? <Link className="auth__link" to="/register">Sign up</Link>

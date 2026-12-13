@@ -35,7 +35,7 @@ urlpatterns = [
     path('api/rooms/general/<str:room_id>', get_room_general),
     path('api/rooms/edit', update_room_title),
 
-    path("api/signaling/rooms/<str:room_id>/status", get_call_status),
+    path("api/signaling/rooms/<uuid:room_id>/status", get_call_status),
 
     path("api/csrf", views.csrf),
 ]

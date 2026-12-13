@@ -6,7 +6,7 @@ import AccountModalContainer from "../../containers/AccountModalContainer/Accoun
 
 export interface AccountProps {
     callbackSetIsAuth: (isAuth: boolean) => void;
-    callbackLogout: () => void;
+    callbackLogout: () => Promise<unknown>;
     avatarImg: string;
     username: string;
     setUsername: (newUsername: string) => void;
@@ -62,11 +62,15 @@ const Account = ({
         openModal();
     };
 
-    const handleQuit = () => {
+    const handleQuit = async () => {
         closeMenu();
 
-        callbackLogout();
-        callbackSetIsAuth(false);
+        try {
+            setUsername("");
+            callbackSetIsAuth(false);
+        } catch (error) {
+            console.error("[LOGOUT] failed:", error);
+        }
     };
 
     return (
