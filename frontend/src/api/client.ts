@@ -1,3 +1,5 @@
+import { triggerServerError } from "../utils/serverError";
+
 interface IErrorData {
     error: {
 		code: string;
@@ -35,6 +37,7 @@ async function fetchCSRFToken(): Promise<void> {
     });
 }
 
+
 export async function apiRequest<T>(
     endpoint: string,
     options: RequestInit = {}
@@ -58,6 +61,11 @@ export async function apiRequest<T>(
                 : {})
         }
     });
+
+    if (response.status === 500) {
+        triggerServerError();
+        throw new Error("Internal Server Error");
+    }
 
     if (!response.ok) {
         const data: IErrorData = await response.json();

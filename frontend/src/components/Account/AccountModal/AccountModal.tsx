@@ -11,7 +11,6 @@ interface AccountModalProps {
     onSubmit: (values: Record<string, IInput>) => void;
     onValuesChange: (values: Record<string, IInput>) => void;
     isSubmitDisabled: boolean;
-    username: string;
 }
 
 const AccountModal = ({
@@ -105,6 +104,7 @@ const AccountModal = ({
                         onSubmit={onSubmit}
                         onValuesChange={onValuesChange}
                         submitDisabled={isSubmitDisabled}
+                        
                     />
                 )}
             </div>

@@ -26,8 +26,23 @@ export class SignalingClient {
             this.socket = socket;
 
             let connected = false;
+            let settled = false;
+
+            const resolveConnection = () => {
+                if (settled) return;
+                settled = true;
+                resolve();
+            };
+
+            const rejectConnection = (error: Error) => {
+                if (settled) return;
+                settled = true;
+                reject(error);
+            };
 
             socket.onmessage = (event: MessageEvent) => {
+                if (this.socket !== socket) return;
+
                 try {
                     const message: unknown = JSON.parse(event.data);
                     this.handlers.onMessage(message);
@@ -37,26 +52,35 @@ export class SignalingClient {
             };
 
             socket.onopen = () => {
+                if (this.socket !== socket) {
+                    rejectConnection(new Error('Подключение отменено'));
+                    return;
+                }
+
                 connected = true;
-                resolve();
+                resolveConnection();
             };
 
             socket.onerror = (event: Event) => {
+                if (!connected) {
+                    rejectConnection(
+                        new Error('Не удалось установить WebSocket-соединение')
+                    );
+                }
+
                 if (this.socket !== socket) return;
 
                 this.handlers.onError?.(event);
-
-                if (!connected) {
-                    reject(new Error('Не удалось установить WebSocket-соединение'));
-                }
             };
 
             socket.onclose = (event: CloseEvent) => {
-                if (this.socket !== socket) return;
-
                 if (!connected) {
-                    reject(new Error('WebSocket закрыт до подключения'));
+                    rejectConnection(
+                        new Error('WebSocket закрыт до подключения')
+                    );
                 }
+
+                if (this.socket !== socket) return;
 
                 this.handlers.onClose?.(event);
             };

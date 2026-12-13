@@ -27,7 +27,7 @@ const NavbarButtonsList = ({
                     <ButtonIcon
                         icon={btnData.icon}
                         className={`${btnPostfixClassName} ${
-                            btnData.active ? "nav-btn--active" : ""
+                            btnData.active ? "nav-btn_active" : ""
                         }`}
                         onClick={btnData.onClick}
                     />

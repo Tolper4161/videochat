@@ -8,9 +8,14 @@ import { useRoomLinkCopy } from "../../hooks/useRoomLinkCopy";
 interface RoomOptionsProps {
     myRoom: IRoom | null;
     onRoomUpdated: (updatedRoom: IRoom) => void;
+    onStartCall: () => void;
 }
 
-const RoomOptions = ({ myRoom, onRoomUpdated }: RoomOptionsProps) => {
+const RoomOptions = ({
+    myRoom,
+    onRoomUpdated,
+    onStartCall
+}: RoomOptionsProps) => {
     const { isCopied, copyLink } = useRoomLinkCopy();
     const inviteUrl = myRoom
         ? `${window.location.origin}/dashboard?room-connection=${myRoom.id}`
@@ -37,6 +42,7 @@ const RoomOptions = ({ myRoom, onRoomUpdated }: RoomOptionsProps) => {
                                     className="room-options-btn"
                                     icon="icon-phone"
                                     background="green-bg"
+                                    onClick={onStartCall}
                                 >
                                     Start Call
                                 </Button>

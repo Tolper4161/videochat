@@ -66,6 +66,8 @@ const Account = ({
         closeMenu();
 
         try {
+            await callbackLogout();
+
             setUsername("");
             callbackSetIsAuth(false);
         } catch (error) {

@@ -25,6 +25,10 @@ export enum DashboardState {
     Room = "ROOM"
 }
 
+const isValidUUID = (value: string): boolean => {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+};
+
 const DashboardPage = ({
     username,
     setUsername,
@@ -44,23 +48,32 @@ const DashboardPage = ({
     const handleRoomUpdated = useCallback((updatedRoom: IRoom) => {
         setMyRoom(updatedRoom);
     }, []);
+
+    const [startCallRequested, setStartCallRequested] = useState(false);
     
     useEffect(() => {
         const loadRoom = async () => {
             try {
+                // Сначала получаем собственную комнату
                 const myRoomData = await getMyRoom();
                 setMyRoom(myRoomData);
 
-                // Если комната в URL не указана — перенаправляем в свою
-                if (!roomConnection) {
+                // Проверяем UUID непосредственно из URL
+                const requestedRoomId = roomConnection;
+
+                if (
+                    !requestedRoomId ||
+                    !isValidUUID(requestedRoomId)
+                ) {
                     setSearchParams(
                         { "room-connection": myRoomData.id },
                         { replace: true }
                     );
                     return;
                 }
-                
-                if (roomConnection === myRoomData.id) {
+
+                // Дальше используем только проверенный идентификатор
+                if (requestedRoomId === myRoomData.id) {
                     setConnectedRoom(myRoomData);
                     setIsOwner(true);
                     setIsCallActive(false);
@@ -68,11 +81,35 @@ const DashboardPage = ({
                     return;
                 }
 
-                // Пользователь подключается к чужой комнате
-                const connectedRoomData = await getRoom(roomConnection);
+                let connectedRoomData: IRoom;
+
+                try {
+                    connectedRoomData = await getRoom(requestedRoomId);
+                } catch (error) {
+                    console.error("Failed to load connected room:", error);
+
+                    setSearchParams(
+                        { "room-connection": myRoomData.id },
+                        { replace: true }
+                    );
+                    return;
+                }
+
+                if (
+                    !connectedRoomData ||
+                    connectedRoomData.id !== requestedRoomId
+                ) {
+                    setSearchParams(
+                        { "room-connection": myRoomData.id },
+                        { replace: true }
+                    );
+                    return;
+                }
+
                 setConnectedRoom(connectedRoomData);
 
-                const callStatus = await getCallStatus(roomConnection);
+                const callStatus = await getCallStatus(requestedRoomId);
+
                 setIsCallActive(callStatus.active);
                 setIsOwner(callStatus.isOwner);
 
@@ -86,6 +123,36 @@ const DashboardPage = ({
 
         loadRoom();
     }, [roomConnection, setSearchParams]);
+
+const handleStartMyCall = useCallback(() => {
+    console.log("[START] handleStartMyCall");
+
+    if (!myRoom) return;
+
+    setConnectedRoom(myRoom);
+    setIsOwner(true);
+    setIsCallActive(false);
+
+    setStartCallRequested(true);
+    setState(DashboardState.Room);
+}, [myRoom]);
+
+    const handleStartCallRequestHandled = useCallback(() => {
+        setStartCallRequested(false);
+    }, []);
+
+    const handleRefreshCallStatus = useCallback(async () => {
+        if (!connectedRoom?.id) return;
+
+        try {
+            const callStatus = await getCallStatus(connectedRoom.id);
+
+            setIsCallActive(callStatus.active);
+            setIsOwner(callStatus.isOwner);
+        } catch (error) {
+            console.error("Failed to refresh call status:", error);
+        }
+    }, [connectedRoom?.id]);
 
     return (
         <section className="dashboard">
@@ -106,6 +173,7 @@ const DashboardPage = ({
                     <RoomOptions
                         myRoom={myRoom}
                         onRoomUpdated={handleRoomUpdated}
+                        onStartCall={handleStartMyCall}
                     />
                 )}
 
@@ -114,7 +182,10 @@ const DashboardPage = ({
                         myRoom={myRoom}
                         connectedRoom={connectedRoom}
                         isCallActive={isCallActive}
-                        isOwner={ isOwner }
+                        isOwner={isOwner}
+                        startCallRequested={startCallRequested}
+                        onStartCallRequestHandled={handleStartCallRequestHandled}
+                        onRefreshCallStatus={handleRefreshCallStatus}
                     />
                 )}
             </main>

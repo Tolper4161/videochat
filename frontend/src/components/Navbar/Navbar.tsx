@@ -27,7 +27,8 @@ const Navbar = ({ state, setState }: NavbarProps) => {
             icon: "icon-bell"
         },
         {
-            icon: "icon-moon"
+            icon: "icon-moon",
+            active: true
         }
     ];
 

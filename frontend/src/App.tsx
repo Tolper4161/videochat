@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Route, Routes } from 'react-router';
+import { Route, Routes, useNavigate } from 'react-router';
 
 import "./App.css";
 
@@ -13,10 +13,24 @@ import PageError from './components/PageError/NotFound';
 import RequireAuth from './components/RequireAuth/RequireAuth';
 import RequireGuest from './components/RequireGuest/RequireGuest';
 
+import {
+    setServerErrorHandler
+} from './utils/serverError';
+
 function App() {
   const [isAuth, setIsAuth] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [username, setUsername] = useState("");
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setServerErrorHandler(() => {
+      navigate("/error/500", { replace: true });
+    });
+
+    return () => setServerErrorHandler(null);
+  }, [navigate]);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -78,6 +92,8 @@ function App() {
           }
         />
 
+        <Route path="/error/500" element={<PageError code={500} />} />
+        
         <Route path="*" element={<PageError code={404} />} />
       </Routes>
     );

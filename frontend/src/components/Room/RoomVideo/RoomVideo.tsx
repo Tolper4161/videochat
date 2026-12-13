@@ -6,6 +6,7 @@ export interface IUserData {
     isOwner?: boolean;
     stream?: MediaStream | null;
     microMuted?: boolean;
+    cameraEnabled: boolean;
 }
 
 const RoomVideo = ({
@@ -13,37 +14,68 @@ const RoomVideo = ({
     avatar,
     isOwner = false,
     stream = null,
-    microMuted = false
+    microMuted = false,
+    cameraEnabled
 }: IUserData) => {
     const videoRef = useRef<HTMLVideoElement>(null);
 
-    useEffect(() => {
-        if (videoRef.current) {
-            const video = videoRef.current;
-            video.srcObject = stream;
+    const hasVideo =
+        cameraEnabled &&
+        !!stream &&
+        stream.getVideoTracks().some(
+            track => track.readyState === 'live'
+        );
 
-            video.play()
-                .then(() => console.log('[VIDEO PLAY] Success:', username))
-                .catch(error => console.error('[VIDEO PLAY] Failed:', username, error));
+    useEffect(() => {
+        const video = videoRef.current;
+        if (!video) return;
+
+        video.srcObject = stream;
+
+        if (hasVideo) {
+            video.play().catch(error => {
+                console.error('[VIDEO PLAY] Failed:', username, error);
+            });
         }
-    }, [stream]);
-    
+
+        return () => {
+            video.srcObject = null;
+        };
+    }, [stream, hasVideo, username]);
+
     return (
         <div className="room-video-window">
             <div className="room-video-window__wrap">
-                {/* <img src={ avatar } className="room-video-window__avatar" /> */}
-                <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    muted={isOwner}
-                />
+                {hasVideo ? (
+                    <video
+                        ref={videoRef}
+                        autoPlay
+                        playsInline
+                        muted={isOwner}
+                    />
+                ) : (
+                    <div className="room-video-window__placeholder">
+                        <div className="room-video-window__border">
+                            <img
+                                src={avatar}
+                                className="room-video-window__avatar"
+                                alt={`${username}'s avatar`}
+                            />
+                        </div>
+                    </div>
+                )}
             </div>
+
             <div className="room-video-window__info">
                 <span className={`icon ${microMuted ? 'icon-microphone-mute-gray' : 'icon-microphone-gray'} room-video-item__username`}>
                     {username}
                 </span>
-                { isOwner && <span className="room-video-window__owner">Owner</span> }
+
+                {isOwner && (
+                    <span className="room-video-window__owner">
+                        Owner
+                    </span>
+                )}
             </div>
         </div>
     );

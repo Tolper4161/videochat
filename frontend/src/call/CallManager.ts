@@ -189,28 +189,30 @@ export class CallManager {
         switch (data.type) {
             case 'call_started':
                 this.setParticipantId(data.payload.participant_id);
-
                 this.initializePeerManager();
-
                 this.setStatus('waiting');
+
+                this.signaling.sendCameraChanged(
+                    this.media.isCameraEnabled
+                );
                 break;
 
-            case 'joined':
-                this.setParticipantId(data.payload.participant_id);
-                this.setParticipants(data.payload.participants);
-                this.setStatus('active');
+                case 'joined':
+                    this.setParticipantId(data.payload.participant_id);
+                    this.setParticipants(data.payload.participants);
+                    this.setStatus('active');
+                    this.initializePeerManager();
 
-                this.initializePeerManager();
-
-                // Новый участник инициирует соединения
-                // со всеми уже находящимися в звонке.
-                for (const participant of data.payload.participants) {
-                    await this.peerManager?.createOffer(
-                        participant.participant_id
+                    this.signaling.sendCameraChanged(
+                        this.media.isCameraEnabled
                     );
-                }
 
-                break;
+                    for (const participant of data.payload.participants) {
+                        await this.peerManager?.createOffer(
+                            participant.participant_id
+                        );
+                    }
+                    break;
 
             case 'participant_joined':
                 this.setParticipants([
@@ -378,5 +380,9 @@ export class CallManager {
 
     get cameraEnabled(): boolean {
         return this.media.isCameraEnabled;
+    }
+
+    get isConnected(): boolean {
+        return this.signaling.isConnected;
     }
 }

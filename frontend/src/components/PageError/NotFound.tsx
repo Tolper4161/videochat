@@ -1,4 +1,5 @@
 import type { JSX } from "react/jsx-runtime";
+import { useNavigate, useLocation } from "react-router-dom";
 import "./PageError.css";
 
 interface PageErrorProps {
@@ -27,7 +28,18 @@ const content: IContentData = {
 };
 
 const PageError = ({ code }: PageErrorProps) => {
+    const navigate = useNavigate();
+    const location = useLocation();
+
     const { name, message, btnText } = content[code];
+
+    const handleClick = () => {
+        if (code === 404) {
+            navigate(`/dashboard${location.search}`);
+        } else if (code === 500) {
+            navigate("/dashboard", { replace: true });
+        }
+    };
 
     return (
         <section className="error">
@@ -38,7 +50,12 @@ const PageError = ({ code }: PageErrorProps) => {
                         <h2 className="error__name">{ name }</h2>
                         <p className="error__msg">{ message }</p>
                     </div>
-                    <button className="btn blue-bg">{ btnText }</button>
+                    <button
+                        className="btn blue-bg"
+                        onClick={handleClick}
+                    >
+                        { btnText }
+                    </button>
                 </div>
             </div>
         </section>

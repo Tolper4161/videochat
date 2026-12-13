@@ -168,5 +168,9 @@ class RoomParticipantService:
             self.consumers[room_id][participant_id].camera_enabled = bool(status)
 
     async def call_exists(self, room_id):
-        room_id = uuid.UUID(str(room_id))
+        try:
+            room_id = uuid.UUID(str(room_id))
+        except (ValueError, TypeError, AttributeError):
+            return False
+
         return room_id in self.consumers

@@ -33,7 +33,11 @@ const AccountModalContainer = ({
         useState<Record<string, IInput>>({});
 
     useEffect(() => {
-        if (!isOpen) return;
+        if (!isOpen) {
+            setFormValues({});
+            setError("");
+            return;
+        }
 
         let isActive = true;
 
@@ -82,33 +86,16 @@ const AccountModalContainer = ({
 
     const passwordChanged = newPassword.length > 0;
 
-    const isSubmitDisabled = (() => {
-        if (!user || isLoading || isSaving) return true;
+    const hasChanges = usernameChanged || passwordChanged;
 
-        if (!usernameChanged && !passwordChanged) {
-            return true;
-        }
-
-        if (
-            usernameChanged &&
-            !validateUsername(username).isCorrect
-        ) {
-            return true;
-        }
-
-        if (
-            passwordChanged &&
-            !validatePassword(newPassword).isCorrect
-        ) {
-            return true;
-        }
-
-        if (passwordChanged && !oldPassword.trim()) {
-            return true;
-        }
-
-        return false;
-    })();
+    const isSubmitDisabled =
+        !user ||
+        isLoading ||
+        isSaving ||
+        !hasChanges ||
+        (usernameChanged && !validateUsername(username).isCorrect) ||
+        (passwordChanged && !validatePassword(newPassword).isCorrect) ||
+        (passwordChanged && !oldPassword.trim());
 
     const handleSubmit = async (
         values: Record<string, IInput>

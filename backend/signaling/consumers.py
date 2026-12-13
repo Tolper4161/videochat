@@ -47,32 +47,51 @@ class SignalingConsumer(AsyncJsonWebsocketConsumer):
     # При отключении клиента от WebSocket
     async def disconnect(self, code):
         try:
+            # Если пользователь ещё не успел войти в комнату
+            if (
+                    self.room_uuid is None
+                    or self.participant_id is None
+                    or self.room_group_name is None
+            ):
+                return
 
-            # Если отключается владелец комнаты
-            if await self.room_service.is_owner(self.room_uuid, self.participant_id):
-
+            if await self.room_service.is_owner(
+                    self.room_uuid, self.participant_id
+            ):
                 await self.room_service.delete_room(self.room_uuid)
 
                 await self.send_everyone(
                     "chat_message",
                     str(self.participant_id),
                     "call_ended",
-                    {
-                        "reason": "owner_ended"
-                    }
+                    {"reason": "owner_ended"}
                 )
             else:
-                # Удаляем запись о consumer из RoomParticipantService
-                await self.room_service.delete_participant(self.room_uuid, self.participant_id)
+                # Уведомляем остальных об отключении участника
+                await self.send_everyone(
+                    "chat_message",
+                    str(self.participant_id),
+                    "participant_left",
+                    {
+                        "participant_id": str(self.participant_id)
+                    }
+                )
 
-            # Удаляем текущего consumer из группы
-            await self.channel_layer.group_discard(
-                self.room_group_name,
-                self.channel_name
-            )
+                # Удаляем участника из сервиса
+                await self.room_service.delete_participant(
+                    self.room_uuid, self.participant_id
+                )
 
-        except Exception as ex:
-            return
+        except Exception:
+            import traceback
+            traceback.print_exc()
+
+        finally:
+            if self.room_group_name is not None:
+                await self.channel_layer.group_discard(
+                    self.room_group_name,
+                    self.channel_name
+                )
 
     # Получаем сообщение от WebSocket
     async def receive_json(self, content, **kwargs):
@@ -110,21 +129,16 @@ class SignalingConsumer(AsyncJsonWebsocketConsumer):
 
                 case WebSocketType.LEAVE.value:
                     if self.participant_id is None:
-                        await self.send_json(self.json_error(4400, "Пользователь не состоит ни в одной комнате", message_type))
+                        await self.send_json(
+                            self.json_error(
+                                4400,
+                                "Пользователь не состоит ни в одной комнате",
+                                message_type
+                            )
+                        )
                         return
 
-                    flag = await self.leave()
-                    if not(flag): return
-
-                    # Уведомляем всех участников группы об отключении пользователя
-                    await self.send_everyone(
-                        "chat_message",
-                        str(self.participant_id),
-                        "participant_left",
-                        {
-                            "participant_id": str(self.participant_id)
-                        }
-                    )
+                    await self.leave()
 
                 case WebSocketType.END_CALL.value:
                     if self.participant_id is None:
