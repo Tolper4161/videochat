@@ -11,6 +11,10 @@
     padding-left: 0px;
 }
 
-.options {
-    margin-left: 1.5rem;
+.dashboard__content {
+    height: 100%;
+}
+
+.link-copied {
+    text-decoration: underline;
 }

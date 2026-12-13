@@ -12,37 +12,48 @@ MY_ROOM_TRIGGER = "my"
 @require_http_methods(["GET"])
 def get_room_general(request, room_id):
     try:
-        if not (request.user.is_authenticated):
+        if not request.user.is_authenticated:
             return JsonResponse(
-                {"error": {"code": "not_authenticated", "message": "Требуется авторизация"}},
+                {
+                    "error": {
+                        "code": "not_authenticated",
+                        "message": "Требуется авторизация"
+                    }
+                },
                 status=401
             )
         try:
-            # Если room_id == my
-            if room_id == MY_ROOM_TRIGGER:
+            if room_id == "my":
                 room = Room.objects.get(created_by=request.user)
-                return JsonResponse({
-                    "id": str(room.id),
-                    "title": room.title
-                }, status=200)
-
-            # Если room_id содержит uuid
             else:
-                room = Room.objects.get(pk=room_id)
-                return JsonResponse({
-                    "id": str(room.id),
-                    "title": room.title
-                }, status=200)
+                room = Room.objects.get(id=room_id)
+
+            return JsonResponse({
+                "id": str(room.id),
+                "title": room.title
+            }, status=200)
 
         except Room.DoesNotExist:
             return JsonResponse(
-                {"error": {"code": "not_found", "message": "Комната не найдена"}},
+                {
+                    "error": {
+                        "code": "not_found",
+                        "message": "Комната не найдена"
+                    }
+                },
                 status=404
             )
 
-    except Exception as ex:
-        return JsonResponse({"error": {"code": "internal_error", "message": "Произошла внутренняя ошибка сервера"}},
-                            status=500)
+    except Exception:
+        return JsonResponse(
+            {
+                "error": {
+                    "code": "internal_error",
+                    "message": "Произошла внутренняя ошибка сервера"
+                }
+            },
+            status=500
+        )
 
 
 @require_http_methods(["PATCH"])

@@ -18,6 +18,8 @@ from django.contrib import admin
 from django.urls import path
 from users.views import save_user, get_user_data, delete_user_by_id, update_username, update_password, user_login, user_logout
 from rooms.views import get_room_general, update_room_title
+from signaling.views import get_call_status
+from config import views
 
 
 urlpatterns = [
@@ -30,6 +32,11 @@ urlpatterns = [
     path('api/users/edit/username', update_username),
     path('api/users/edit/password', update_password),
 
-    path('api/rooms/general/<room_id>', get_room_general),
+    path('api/rooms/general/<str:room_id>', get_room_general),
+
     path('api/rooms/edit', update_room_title),
+
+    path("api/signaling/rooms/<uuid:room_id>/status", get_call_status),
+
+    path("api/csrf", views.csrf),
 ]

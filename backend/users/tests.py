@@ -363,7 +363,7 @@ class TestUserViewLogin(TestCase):
         user = get_user(self.client)
 
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(response.content)
+        self.assertEqual(response.json(), {"username": self.username})
 
         ## Проверяем, что пользователь стал авторизованным
         self.assertTrue(user.is_authenticated)

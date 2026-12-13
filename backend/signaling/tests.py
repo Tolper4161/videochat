@@ -303,10 +303,9 @@ class SignalingTestStartCall(SimpleTestCase):
 
             response = await communicator.receive_json_from()
 
-        self.assertEqual(response, {'type': 'call_started'})
-
         ## Проверяем, что в словаре consumers появилась запись с room_id
         self.assertIn(self.room_id, SignalingConsumer.room_service.consumers)
+        self.assertIn({'type': 'call_started'}, response)
 
         await communicator.disconnect()
 

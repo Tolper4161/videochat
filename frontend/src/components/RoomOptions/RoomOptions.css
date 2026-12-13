@@ -1,7 +1,20 @@
+.options {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    margin-left: 1.5rem;
+}
+
 .room-options {
     display: flex;
     gap: 1.5rem;
     padding-top: 2rem;
+}
+
+.optionsPanel {
+    max-width: 996px;
+    width: 100%;
 }
 
 .room-options__left {
@@ -9,8 +22,8 @@
 }
 
 .room-options__qr {
-    max-width: 220px;
-    max-height: 220px;
+    width: 220px;
+    height: 220px;
     border-radius: 0.75rem;
 }
 
@@ -26,10 +39,6 @@
 }
  */
 .room-options__form {
-    display: grid;
-    grid-template-columns: 212px 1fr;
-    align-items: center;
-    gap: 1.5rem;
     padding-bottom: 2rem;
 }
 

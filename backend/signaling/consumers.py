@@ -76,6 +76,8 @@ class SignalingConsumer(AsyncJsonWebsocketConsumer):
 
     # Получаем сообщение от WebSocket
     async def receive_json(self, content, **kwargs):
+        print(f"[WS] Received: {content}")
+
         message_type = None
 
         try:
@@ -101,7 +103,8 @@ class SignalingConsumer(AsyncJsonWebsocketConsumer):
                                 "participant_id": str(self.participant_id),
                                 "username": self.user.username,
                                 "micro_muted": False,
-                                "camera_enabled": False
+                                "camera_enabled": False,
+                                "isOwner": False
                             }
                         )
 
@@ -209,14 +212,18 @@ class SignalingConsumer(AsyncJsonWebsocketConsumer):
                         return
 
                     # Отправляем ice-candidate конкретному пользователю
-                    to_channel_name = await self.room_service.get_user_channel_name(self.room_uuid, to_participant_id)
+                    to_channel_name = await self.room_service.get_user_channel_name(
+                        self.room_uuid,
+                        to_participant_id
+                    )
+
                     await self.send_specific_consumer(
                         to_channel_name,
                         "chat_message",
                         WebSocketType.ICE_CANDIDATE.value,
                         {
-                            "to": str(to_participant_id),
-                            "candidate": content['payload']['candidate']
+                            "from": str(self.participant_id),
+                            "candidate": content["payload"]["candidate"]
                         }
                     )
 
@@ -254,50 +261,81 @@ class SignalingConsumer(AsyncJsonWebsocketConsumer):
                 case _:
                     await self.send_json(self.json_error(4004, "Неизвестный тип запроса", message_type))
 
+
         except GroupException as ex:
+
+            print(f"[WS] GroupException: {ex.code} — {ex}")
+
             await self.send_json(self.json_error(ex.code, str(ex), message_type))
 
+
         except Exception as ex:
+
+            import traceback
+
+            traceback.print_exc()
+
             await self.send_json(self.json_error(1011, "Произошла внутренняя ошибка сервера", message_type))
 
     # Владелец комнаты инициирует звонок
     async def start_call(self):
         try:
-
             room_uuid_temp = self.scope['url_route']['kwargs']['room_uuid']
-            room_group_name_temp = f'room_{self.room_uuid}'
+            room_group_name_temp = f'room_{room_uuid_temp}'
 
-            self.participant_id = await self.room_service.add_owner(room_uuid_temp, self.user.id,
-                                                                    self.channel_name, self.user.username)
+            self.participant_id = await self.room_service.add_owner(
+                room_uuid_temp,
+                self.user.id,
+                self.channel_name,
+                self.user.username
+            )
 
             self.room_uuid = room_uuid_temp
             self.room_group_name = room_group_name_temp
 
-            # Создаём группу и подключаемся к ней
+            print(f"[START_CALL] Participant ID: {self.participant_id}")
+            print(f"[START_CALL] Group name: {self.room_group_name}")
+
             await self.channel_layer.group_add(
                 self.room_group_name,
                 self.channel_name
             )
 
-            # Отправляем первое сообщение с информацией о подключении
+            print("[START_CALL] Sending call_started")
+
             await self.send_json({
-                "type": "call_started"
+                "type": "call_started",
+                "payload": {
+                    "participant_id": str(self.participant_id)
+                }
             })
 
+            print("[START_CALL] call_started sent")
+
         except GroupException as ex:
+            print(f"[START_CALL] GroupException: {ex.code} — {ex}")
+            await self.send_json(
+                self.json_error(ex.code, str(ex), WebSocketType.START_CALL.value)
+            )
 
-            await self.send_json(self.json_error(ex.code, str(ex), WebSocketType.START_CALL.value))
+        except Exception:
+            import traceback
+            traceback.print_exc()
 
-        except Exception as ex:
-
-            await self.send_json(self.json_error(1011, "Произошла внутренняя ошибка сервера", WebSocketType.START_CALL.value))
+            await self.send_json(
+                self.json_error(
+                    1011,
+                    "Произошла внутренняя ошибка сервера",
+                    WebSocketType.START_CALL.value
+                )
+            )
 
     # Пользователь желает присоединиться к комнате
     async def join(self):
         try:
 
             room_uuid_temp = self.scope['url_route']['kwargs']['room_uuid']
-            room_group_name_temp = f'room_{self.room_uuid}'
+            room_group_name_temp = f'room_{room_uuid_temp}'
 
             # Получаем информацию о тех, кто состоит в группе
             participants_array = await self.room_service.get_participants_by_room_id(room_uuid_temp)

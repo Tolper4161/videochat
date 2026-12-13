@@ -1,17 +1,33 @@
 import type React from 'react';
 import './Button.css';
 
-interface IButton {
-    className?: string,
-    background?: string,
-    icon?: string,
-    children: React.ReactNode
+interface ButtonProps {
+    className?: string;
+    type?: "button" | "submit" | "reset";
+    background?: string;
+    icon?: string;
+    onClick?: React.MouseEventHandler<HTMLButtonElement>;
+    children: React.ReactNode;
+    disabled?: boolean;
 }
 
-const Button = ({ className="", background="blue-bg", icon="", children } : IButton) => {
+const Button = ({
+    className="",
+    type="button",
+    background="blue-bg",
+    icon="",
+    onClick,
+    children,
+    disabled=false
+} : ButtonProps) => {
 
     return (
-        <button className={ `btn ${ icon ? "icon " + icon : "" } ${ background } ${ className }` }>
+        <button
+            className={ `btn ${ icon ? "icon " + icon : "" } ${ background } ${ className }` }
+            type={ type }
+            onClick={ onClick }
+            disabled={ disabled }
+        >
             { children }
         </button>
     );

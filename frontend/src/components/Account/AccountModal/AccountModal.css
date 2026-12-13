@@ -1,0 +1,23 @@
+.account-modal-shadow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    left: 402px;
+    right: 0px;
+    top: 0px;
+    bottom: 0px;
+    z-index: 1;
+    background-color: rgba(14, 14, 16, 64%);
+}
+
+.account-modal {
+    max-width: 514px;
+    width: 100%;
+}
+
+.account-modal__content {
+    padding: 0px 1rem;
+    padding-top: 1.5rem;
+    gap: 1.5rem;
+}

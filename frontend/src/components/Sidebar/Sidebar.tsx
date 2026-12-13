@@ -9,7 +9,19 @@ import FriendsList from "../FriendsList/FriendsList";
 import type { FriendItemProps } from "../FriendsList/FriendItem";
 import Account from "../Account/Account";
 
-const Sidebar = () => {
+interface SidebarProps {
+    username: string;
+    setUsername: (newUsername: string) => void;
+    callbackSetIsAuth: (isAuth: boolean) => void;
+    callbackLogout: () => Promise<unknown>;
+}
+
+const Sidebar = ({
+    username,
+    setUsername,
+    callbackSetIsAuth,
+    callbackLogout
+}: SidebarProps) => {
     const friendsList : FriendItemProps[] = [
         {
             avatar: avatar1Img,
@@ -35,7 +47,12 @@ const Sidebar = () => {
                 <FriendsList data={ friendsList } />
             </div>
             <div className="panel-footer">
-                <Account avatarImg={ avatarImg } username={ "Tolper4161" } />
+                <Account
+                    avatarImg={ avatarImg }
+                    username={ username }
+                    setUsername={ setUsername }
+                    callbackSetIsAuth={ callbackSetIsAuth }
+                    callbackLogout={ callbackLogout } />
             </div>
         </div>
     );

@@ -1,8 +1,5 @@
-#options {
-    margin-left: 1.5rem;
-}
-
 .videochat {
+    height: 100%;
     margin-left: 1.5rem;
 }
 
@@ -11,16 +8,16 @@
     flex-flow: column;
     align-items: center;
     gap: 1rem;
-    height: 100%;
+    height: calc(100% - 81.63px);
 }
 
 .room-video {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: 1rem;
     width: 100%;
-    height: max-content;
+    height: 100%;
     padding: 0px;
+    padding-bottom: 1.5rem;
     margin: 0px;
     list-style-type: none;
     overflow-y: hidden;
@@ -42,8 +39,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    height: 100%;
+    width: calc(100vw - 320.33px - 48px - 1.5rem -1.5rem);
+    height: calc(100vh - 81.63px - 35.66px - 1.5rem - 1rem - 1.5rem);
 }
 
 .room-video-item {
@@ -55,6 +52,9 @@
 }
 
 .room-video-window__info {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
     position: absolute;
     left: 0px;
     bottom: 0px;
@@ -102,4 +102,40 @@
 .room-video-window__avatar {
     width: 70%;
     aspect-ratio: 1 / 1;
+}
+
+
+.room-video-window {
+    width: 100%;
+    height: 100%;
+    border-radius: 0.25rem;
+    position: relative;
+    overflow: hidden;
+    background: rgba(14, 14, 16, 0.56);
+}
+
+.room-video-window__wrap {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+
+    transform: translate(0px);
+    border-radius: 0px;
+}
+
+.room-video-window__wrap video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.room-video-window__owner {
+    padding: 0.5rem 1rem;
+    border-radius: 1.5rem;
+    background: linear-gradient(225deg,rgba(29, 135, 235, 1) 0%, rgba(255, 255, 255, 1) 100%);
+    color: var(--white);
+    background: #1D87EB;
 }

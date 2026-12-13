@@ -1,11 +1,22 @@
 export interface ButtonIconProps {
-    className?: string,
-    icon: string
+    className?: string;
+    onClick?: () => void;
+    icon: string;
+    disabled?: boolean;
 }
 
-const ButtonIcon = ({ className="", icon }: ButtonIconProps) => {
+const ButtonIcon = ({
+    className = "",
+    onClick,
+    icon,
+    disabled = false
+}: ButtonIconProps) => {
     return (
-        <button className={ `btn-icon icon ${ icon } ${ className }` }></button>
+        <button
+            className={`btn-icon icon ${icon} ${className}`}
+            onClick={onClick}
+            disabled={disabled}
+        />
     );
 };
 
