@@ -303,9 +303,13 @@ class SignalingTestStartCall(SimpleTestCase):
 
             response = await communicator.receive_json_from()
 
+        # Проверяем, что payload.participant_id
+        self.assertEqual(response['type'], 'call_started')
+        self.assertIn('participant_id', response['payload'])
+
         ## Проверяем, что в словаре consumers появилась запись с room_id
         self.assertIn(self.room_id, SignalingConsumer.room_service.consumers)
-        self.assertIn({'type': 'call_started'}, response)
+
 
         await communicator.disconnect()
 
@@ -460,9 +464,11 @@ class SignalingTestJoin(SimpleTestCase):
         self.assertIn('username', response1['payload'])
         self.assertIn('micro_muted', response1['payload'])
         self.assertIn('camera_enabled', response1['payload'])
+        self.assertIn('camera_enabled', response1['payload'])
 
         self.assertEqual(response1['payload']['micro_muted'], False)
         self.assertEqual(response1['payload']['camera_enabled'], False)
+        self.assertEqual(response1['payload']['isOwner'], False)
         self.assertEqual(response1['payload']['username'], self.user2.username)
 
         self.assertIn('type', response2)
@@ -475,6 +481,7 @@ class SignalingTestJoin(SimpleTestCase):
 
         self.assertEqual(response2['payload']['participants'][0]['camera_enabled'], False)
         self.assertEqual(response2['payload']['participants'][0]['micro_muted'], False)
+        self.assertEqual(response2['payload']['participants'][0]['isOwner'], True)
         self.assertEqual(response2['payload']['participants'][0]['username'], self.user1.username)
 
         await communicator1.disconnect()
@@ -1066,7 +1073,7 @@ class SignalingCandidate(SimpleTestCase):
         await self.communicator1.send_json_to({'type': 'ice_candidate', 'payload': {'to': self.participant_id2, 'candidate': {}}})
 
         response = await self.communicator2.receive_json_from()
-        self.assertEqual(response, {'type': 'ice_candidate', 'payload': {'to': self.participant_id2, 'candidate': {}}})
+        self.assertEqual(response, {'type': 'ice_candidate', 'payload': {'from': self.participant_id1, 'candidate': {}}})
 
         await self.communicator1.disconnect()
         await self.communicator2.disconnect()
